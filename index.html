@@ -1,0 +1,970 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<style>
+  :root {
+    --dp-navy: #4A6580;
+    --dp-navy-dark: #354B61;
+    --dp-navy-light: #6A8AA8;
+    --dp-cream: #F5F1EA;
+    --dp-cream-dark: #E8E2D6;
+    --dp-accent: #E07B39;
+    --dp-accent-light: #F0A06A;
+    --dp-success: #3A9E6E;
+    --dp-warn: #D4972A;
+    --dp-danger: #C44A3B;
+    --dp-text: var(--color-text-primary);
+    --dp-muted: var(--color-text-secondary);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body { font-family: var(--font-sans); background: transparent; }
+
+  .app-shell { width: 100%; }
+
+  /* Top nav tabs */
+  .tab-bar {
+    display: flex; gap: 2px; padding: 0 0 0 0;
+    border-bottom: 1.5px solid var(--color-border-tertiary);
+    margin-bottom: 0;
+  }
+  .tab-btn {
+    padding: 10px 18px; font-size: 13px; font-weight: 500;
+    background: transparent; border: none; cursor: pointer;
+    color: var(--color-text-secondary); border-bottom: 2.5px solid transparent;
+    margin-bottom: -1.5px; transition: all .2s; white-space: nowrap;
+  }
+  .tab-btn.active { color: var(--dp-navy); border-bottom-color: var(--dp-navy); }
+  .tab-btn:hover:not(.active) { color: var(--dp-navy-light); }
+
+  .tab-panel { display: none; padding: 24px 0 0; }
+  .tab-panel.active { display: block; }
+
+  /* Section headings */
+  .section-title {
+    font-size: 11px; font-weight: 500; letter-spacing: .08em;
+    text-transform: uppercase; color: var(--dp-navy-light);
+    margin-bottom: 12px; margin-top: 24px;
+  }
+  .section-title:first-child { margin-top: 0; }
+
+  /* Cards */
+  .card {
+    background: var(--color-background-primary);
+    border: 0.5px solid var(--color-border-tertiary);
+    border-radius: var(--border-radius-lg);
+    padding: 16px 20px; margin-bottom: 12px;
+  }
+  .card-title { font-size: 14px; font-weight: 500; margin-bottom: 4px; }
+  .card-sub { font-size: 13px; color: var(--color-text-secondary); line-height: 1.5; }
+
+  /* Grid layouts */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+
+  /* Module pill */
+  .module-pill {
+    display: flex; align-items: flex-start; gap: 12px;
+    background: var(--color-background-primary);
+    border: 0.5px solid var(--color-border-tertiary);
+    border-radius: var(--border-radius-lg);
+    padding: 14px 16px; margin-bottom: 8px;
+    cursor: pointer; transition: border-color .2s;
+  }
+  .module-pill:hover { border-color: var(--color-border-secondary); }
+  .module-num {
+    min-width: 28px; height: 28px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 500;
+    background: var(--dp-navy); color: white;
+    flex-shrink: 0;
+  }
+  .module-num.orange { background: var(--dp-accent); }
+  .module-num.green { background: var(--dp-success); }
+  .module-body { flex: 1; }
+  .module-title { font-size: 13px; font-weight: 500; margin-bottom: 3px; }
+  .module-meta { font-size: 12px; color: var(--color-text-secondary); }
+  .module-badge {
+    font-size: 11px; padding: 2px 8px; border-radius: 20px;
+    font-weight: 500; white-space: nowrap;
+  }
+  .badge-blue { background: #E6F1FB; color: #0C447C; }
+  .badge-orange { background: #FFF0E6; color: #A04A10; }
+  .badge-green { background: #EAF3DE; color: #27500A; }
+  .badge-gray { background: var(--color-background-secondary); color: var(--color-text-secondary); }
+
+  /* Language grid */
+  .lang-card {
+    background: var(--color-background-secondary);
+    border-radius: var(--border-radius-md);
+    padding: 12px 14px; text-align: center;
+  }
+  .lang-flag { font-size: 22px; margin-bottom: 4px; }
+  .lang-name { font-size: 12px; font-weight: 500; }
+  .lang-sub { font-size: 11px; color: var(--color-text-secondary); }
+
+  /* Architecture node */
+  .arch-row { display: flex; align-items: flex-start; gap: 0; margin-bottom: 0; }
+  .arch-layer {
+    flex: 1; background: var(--color-background-primary);
+    border: 0.5px solid var(--color-border-tertiary);
+    border-radius: var(--border-radius-md);
+    padding: 12px 14px; margin: 4px;
+  }
+  .arch-layer-title { font-size: 12px; font-weight: 500; margin-bottom: 6px; }
+  .arch-item { font-size: 11px; color: var(--color-text-secondary); padding: 2px 0; }
+
+  /* Color swatch */
+  .swatch { height: 40px; border-radius: var(--border-radius-md); margin-bottom: 6px; }
+  .swatch-label { font-size: 11px; font-weight: 500; }
+  .swatch-hex { font-size: 10px; color: var(--color-text-secondary); }
+
+  /* Typography specimen */
+  .typo-row {
+    padding: 12px 0; border-bottom: 0.5px solid var(--color-border-tertiary);
+    display: flex; align-items: baseline; gap: 20px;
+  }
+  .typo-meta { font-size: 11px; color: var(--color-text-secondary); min-width: 100px; }
+
+  /* Game mockup */
+  .game-scene {
+    background: linear-gradient(180deg, #87CEEB 0%, #87CEEB 55%, #6FAF6F 55%, #6FAF6F 100%);
+    border-radius: var(--border-radius-lg);
+    height: 240px; position: relative; overflow: hidden;
+    margin-bottom: 12px;
+  }
+  .road {
+    position: absolute; left: 50%; transform: translateX(-50%);
+    width: 100px; height: 100%; background: #555;
+  }
+  .road-line {
+    position: absolute; left: 50%; transform: translateX(-50%);
+    width: 6px; height: 30px; background: #FFDD00;
+    border-radius: 2px;
+  }
+  .intersection {
+    position: absolute; bottom: 60px; left: 50%;
+    transform: translateX(-50%);
+    width: 180px; height: 60px; background: #555;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .car {
+    position: absolute; width: 28px; height: 44px;
+    background: var(--dp-navy); border-radius: 5px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; cursor: pointer; transition: all .3s;
+    user-select: none;
+  }
+  .car:hover { transform: scale(1.08); }
+  .car.player { background: var(--dp-accent); }
+  .sign-box {
+    position: absolute; background: white; border: 2px solid #333;
+    border-radius: 4px; font-size: 9px; font-weight: 700;
+    padding: 4px 6px; text-align: center; cursor: pointer;
+  }
+  .game-hud {
+    display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap;
+  }
+  .hud-item {
+    background: var(--color-background-secondary);
+    border-radius: var(--border-radius-md);
+    padding: 8px 14px; font-size: 12px;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .hud-val { font-weight: 500; font-size: 16px; }
+
+  /* Auth flow */
+  .flow-step {
+    display: flex; align-items: center; gap: 12px;
+    padding: 10px 0; border-bottom: 0.5px solid var(--color-border-tertiary);
+  }
+  .flow-step:last-child { border-bottom: none; }
+  .flow-icon {
+    width: 32px; height: 32px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 15px; flex-shrink: 0;
+  }
+  .flow-icon.blue { background: #E6F1FB; }
+  .flow-icon.green { background: #EAF3DE; }
+  .flow-icon.orange { background: #FFF0E6; }
+  .flow-icon.purple { background: #EEEDFE; }
+
+  /* Progress tracker */
+  .progress-bar-wrap {
+    background: var(--color-background-secondary);
+    border-radius: 20px; height: 6px; overflow: hidden; margin-top: 6px;
+  }
+  .progress-bar-fill { height: 100%; border-radius: 20px; transition: width .5s; }
+
+  /* DB schema table */
+  .db-table {
+    border: 0.5px solid var(--color-border-tertiary);
+    border-radius: var(--border-radius-md);
+    overflow: hidden; font-size: 12px; margin-bottom: 12px;
+    width: 100%;
+  }
+  .db-table-header {
+    background: var(--dp-navy); color: white;
+    padding: 7px 12px; font-weight: 500; font-size: 12px;
+  }
+  .db-table-row {
+    display: flex; padding: 5px 12px;
+    border-top: 0.5px solid var(--color-border-tertiary);
+    align-items: center; gap: 8px;
+  }
+  .db-table-row:nth-child(even) { background: var(--color-background-secondary); }
+  .field-name { flex: 1; font-weight: 500; color: var(--color-text-primary); }
+  .field-type { color: var(--color-text-secondary); font-size: 11px; min-width: 80px; }
+  .field-key { font-size: 10px; padding: 1px 5px; border-radius: 3px; font-weight: 600; }
+  .pk { background: #E6F1FB; color: #0C447C; }
+  .fk { background: #EEEDFE; color: #3C3489; }
+  .idx { background: #EAF3DE; color: #27500A; }
+
+  /* Screen mockup */
+  .phone-frame {
+    width: 220px; background: var(--color-background-primary);
+    border: 1.5px solid var(--color-border-secondary);
+    border-radius: 28px; overflow: hidden;
+    box-shadow: 0 2px 12px rgba(0,0,0,.08);
+    margin: 0 auto;
+  }
+  .phone-notch {
+    height: 28px; background: var(--color-background-primary);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .notch-pill {
+    width: 60px; height: 10px; background: var(--color-border-secondary);
+    border-radius: 10px;
+  }
+  .phone-screen {
+    background: var(--dp-cream);
+    padding: 12px;
+  }
+  .phone-topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 12px;
+  }
+  .phone-avatar {
+    width: 28px; height: 28px; border-radius: 50%;
+    background: var(--dp-navy); display: flex; align-items: center;
+    justify-content: center; color: white; font-size: 11px; font-weight: 500;
+  }
+  .phone-card {
+    background: var(--dp-navy); border-radius: 12px;
+    padding: 12px; margin-bottom: 8px; color: white;
+  }
+  .phone-card-title { font-size: 11px; opacity: .75; margin-bottom: 3px; }
+  .phone-card-val { font-size: 18px; font-weight: 500; }
+  .phone-module-row {
+    background: white; border-radius: 8px; padding: 8px 10px;
+    display: flex; align-items: center; gap: 8px;
+    margin-bottom: 6px;
+  }
+  .phone-module-icon {
+    width: 28px; height: 28px; border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px; flex-shrink: 0;
+  }
+  .phone-module-title { font-size: 11px; font-weight: 500; }
+  .phone-module-prog { font-size: 10px; color: #888; }
+  .phone-mini-bar {
+    height: 3px; background: #eee; border-radius: 2px;
+    margin-top: 3px; overflow: hidden;
+  }
+  .phone-mini-fill { height: 100%; border-radius: 2px; }
+
+  /* Exam widget */
+  .exam-q {
+    background: var(--color-background-primary);
+    border: 0.5px solid var(--color-border-tertiary);
+    border-radius: var(--border-radius-lg); padding: 16px 20px;
+    margin-bottom: 12px;
+  }
+  .exam-q-text { font-size: 14px; font-weight: 500; margin-bottom: 12px; }
+  .exam-opt {
+    display: flex; align-items: center; gap: 10px;
+    padding: 9px 12px; border-radius: var(--border-radius-md);
+    border: 0.5px solid var(--color-border-tertiary);
+    margin-bottom: 6px; cursor: pointer; font-size: 13px;
+    transition: all .15s;
+  }
+  .exam-opt:hover { border-color: var(--dp-navy-light); background: #F0F4F8; }
+  .exam-opt.correct { background: #EAF3DE; border-color: #3A9E6E; color: #175E38; }
+  .exam-opt.wrong { background: #FCEBEB; border-color: #C44A3B; color: #7A1F1F; }
+  .opt-radio {
+    width: 16px; height: 16px; border-radius: 50%;
+    border: 1.5px solid var(--color-border-secondary); flex-shrink: 0;
+    transition: all .15s;
+  }
+  .correct .opt-radio { background: #3A9E6E; border-color: #3A9E6E; }
+  .wrong .opt-radio { background: #C44A3B; border-color: #C44A3B; }
+
+  /* Clickable to demo */
+  .demo-btn {
+    font-size: 12px; font-weight: 500; padding: 7px 14px;
+    border-radius: var(--border-radius-md); border: 0.5px solid var(--color-border-secondary);
+    background: transparent; cursor: pointer; color: var(--dp-navy);
+    transition: all .15s;
+  }
+  .demo-btn:hover { background: var(--color-background-secondary); }
+  .demo-btn.primary {
+    background: var(--dp-navy); color: white; border-color: var(--dp-navy);
+  }
+  .demo-btn.primary:hover { background: var(--dp-navy-dark); }
+
+  /* Divider */
+  .divider { border: none; border-top: 0.5px solid var(--color-border-tertiary); margin: 20px 0; }
+
+  /* Tag */
+  .tag {
+    display: inline-flex; align-items: center; gap: 4px;
+    font-size: 11px; padding: 3px 8px; border-radius: 20px;
+    font-weight: 500;
+  }
+</style>
+</head>
+<body>
+<div class="app-shell">
+
+<!-- Tab bar -->
+<div class="tab-bar" role="tablist">
+  <button class="tab-btn active" onclick="switchTab('curriculum',this)">📚 Curriculum</button>
+  <button class="tab-btn" onclick="switchTab('minigame',this)">🎮 Mini-Game</button>
+  <button class="tab-btn" onclick="switchTab('backend',this)">🔒 Backend</button>
+  <button class="tab-btn" onclick="switchTab('design',this)">🎨 UI Design</button>
+</div>
+
+<!-- ══════════════════════════════════════════
+     TAB 1: CURRICULUM
+═════════════════════════════════════════════ -->
+<div id="tab-curriculum" class="tab-panel active">
+
+  <div class="section-title">Course structure — 5 learning tracks</div>
+  <div class="grid-2">
+    <div>
+
+      <div class="module-pill" onclick="sendPrompt('Tell me more about the Module 1 Road Basics curriculum for DrivePath')">
+        <div class="module-num">1</div>
+        <div class="module-body">
+          <div class="module-title">Road Basics & Vehicle Handling</div>
+          <div class="module-meta">6 chapters · 12 video lessons · 1 exam</div>
+        </div>
+        <span class="module-badge badge-blue">Beginner</span>
+      </div>
+
+      <div class="module-pill" onclick="sendPrompt('Tell me more about the Traffic Rules module')">
+        <div class="module-num">2</div>
+        <div class="module-body">
+          <div class="module-title">Traffic Rules & Highway Code</div>
+          <div class="module-meta">8 chapters · 16 video lessons · 2 exams</div>
+        </div>
+        <span class="module-badge badge-blue">Beginner</span>
+      </div>
+
+      <div class="module-pill" onclick="sendPrompt('What does the Code de la Rue module cover?')">
+        <div class="module-num orange">3</div>
+        <div class="module-body">
+          <div class="module-title">Code de la Rue (Urban Code)</div>
+          <div class="module-meta">5 chapters · 10 video lessons · 1 exam</div>
+        </div>
+        <span class="module-badge badge-orange">Intermediate</span>
+      </div>
+
+      <div class="module-pill" onclick="sendPrompt('What scenarios are in the Intersections module?')">
+        <div class="module-num orange">4</div>
+        <div class="module-body">
+          <div class="module-title">Intersections & Priority Rules</div>
+          <div class="module-meta">4 chapters · 8 video lessons · 1 exam</div>
+        </div>
+        <span class="module-badge badge-orange">Intermediate</span>
+      </div>
+
+      <div class="module-pill" onclick="sendPrompt('What is in the Advanced & Safety module?')">
+        <div class="module-num green">5</div>
+        <div class="module-body">
+          <div class="module-title">Advanced Safety & Eco Driving</div>
+          <div class="module-meta">6 chapters · 14 video lessons · 2 exams</div>
+        </div>
+        <span class="module-badge badge-green">Advanced</span>
+      </div>
+    </div>
+
+    <div>
+      <div class="section-title" style="margin-top:0">Languages supported</div>
+      <div class="grid-3" style="margin-bottom:16px">
+        <div class="lang-card"><div class="lang-flag">🇫🇷</div><div class="lang-name">Français</div><div class="lang-sub">Primary</div></div>
+        <div class="lang-card"><div class="lang-flag">🇬🇧</div><div class="lang-name">English</div><div class="lang-sub">Full</div></div>
+        <div class="lang-card"><div class="lang-flag">🇩🇿</div><div class="lang-name">العربية</div><div class="lang-sub">Full</div></div>
+        <div class="lang-card"><div class="lang-flag">🇵🇹</div><div class="lang-name">Português</div><div class="lang-sub">Full</div></div>
+        <div class="lang-card"><div class="lang-flag">🇪🇸</div><div class="lang-name">Español</div><div class="lang-sub">Full</div></div>
+        <div class="lang-card"><div class="lang-flag">🇨🇳</div><div class="lang-name">中文</div><div class="lang-sub">Partial</div></div>
+      </div>
+
+      <div class="section-title">Chapter format (per chapter)</div>
+      <div class="card">
+        <div style="display:flex; flex-direction:column; gap:8px">
+          <div class="flow-step">
+            <div class="flow-icon blue">📺</div>
+            <div>
+              <div style="font-size:13px;font-weight:500">Video lesson</div>
+              <div style="font-size:12px;color:var(--color-text-secondary)">3–8 min, multilingual dubbed + subtitles</div>
+            </div>
+          </div>
+          <div class="flow-step">
+            <div class="flow-icon orange">📖</div>
+            <div>
+              <div style="font-size:13px;font-weight:500">Illustrated summary</div>
+              <div style="font-size:12px;color:var(--color-text-secondary)">Key rules, diagrams, sign references</div>
+            </div>
+          </div>
+          <div class="flow-step">
+            <div class="flow-icon purple">💡</div>
+            <div>
+              <div style="font-size:13px;font-weight:500">Flashcard deck</div>
+              <div style="font-size:12px;color:var(--color-text-secondary)">Spaced repetition, 10–15 cards</div>
+            </div>
+          </div>
+          <div class="flow-step" style="border:none">
+            <div class="flow-icon green">✅</div>
+            <div>
+              <div style="font-size:13px;font-weight:500">Mini revision exam</div>
+              <div style="font-size:12px;color:var(--color-text-secondary)">10 questions, instant feedback, retry unlimited</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider">
+  <div class="section-title">Sample revision exam — Module 2, Chapter 3</div>
+  <div class="exam-q" id="exam-demo">
+    <div class="exam-q-text">At an unmarked intersection, which vehicle has priority?</div>
+    <div class="exam-opt" id="opt-a" onclick="checkAnswer('a')"><div class="opt-radio"></div> The vehicle arriving first</div>
+    <div class="exam-opt" id="opt-b" onclick="checkAnswer('b')"><div class="opt-radio"></div> The vehicle on the right (priorité à droite)</div>
+    <div class="exam-opt" id="opt-c" onclick="checkAnswer('c')"><div class="opt-radio"></div> The larger vehicle</div>
+    <div class="exam-opt" id="opt-d" onclick="checkAnswer('d')"><div class="opt-radio"></div> The vehicle going straight</div>
+    <div id="exam-feedback" style="display:none;font-size:12px;padding:10px 12px;border-radius:var(--border-radius-md);margin-top:8px;background:#EAF3DE;color:#175E38">
+      ✓ Correct! In France, the <em>priorité à droite</em> rule gives priority to vehicles approaching from the right at unmarked intersections.
+    </div>
+  </div>
+  <button class="demo-btn" onclick="resetExam()">↺ Reset question</button>
+
+</div>
+
+<!-- ══════════════════════════════════════════
+     TAB 2: MINI-GAME
+═════════════════════════════════════════════ -->
+<div id="tab-minigame" class="tab-panel">
+
+  <div class="grid-2">
+    <div>
+      <div class="section-title">Game overview</div>
+      <div class="card" style="margin-bottom:12px">
+        <div class="card-title">🚗 Drive & Decide</div>
+        <div class="card-sub" style="margin-top:6px">Top-down 2D driving simulator. The player navigates city roads, roundabouts, and intersections in real time. Each scenario tests a specific rule from the curriculum — passing a scenario unlocks the next chapter.</div>
+      </div>
+
+      <div class="section-title">Scenario types</div>
+      <div style="display:flex;flex-direction:column;gap:6px">
+        <div class="module-pill" onclick="sendPrompt('How does the priority intersection mini-game scenario work?')">
+          <div class="module-num" style="background:#4A6580;font-size:16px;width:32px;height:32px">🚦</div>
+          <div class="module-body">
+            <div class="module-title">Priority at intersection</div>
+            <div class="module-meta">Yield or go? Right-hand rule, stop signs</div>
+          </div>
+        </div>
+        <div class="module-pill" onclick="sendPrompt('How does the roundabout mini-game work?')">
+          <div class="module-num" style="background:#4A6580;font-size:16px;width:32px;height:32px">🔄</div>
+          <div class="module-body">
+            <div class="module-title">Roundabout navigation</div>
+            <div class="module-meta">Entry, yield, exit lane selection</div>
+          </div>
+        </div>
+        <div class="module-pill" onclick="sendPrompt('What is the traffic sign recognition mini-game?')">
+          <div class="module-num" style="background:#4A6580;font-size:16px;width:32px;height:32px">🛑</div>
+          <div class="module-body">
+            <div class="module-title">Sign & signal recognition</div>
+            <div class="module-meta">React correctly under time pressure</div>
+          </div>
+        </div>
+        <div class="module-pill" onclick="sendPrompt('What is the pedestrian priority scenario?')">
+          <div class="module-num" style="background:#4A6580;font-size:16px;width:32px;height:32px">🚶</div>
+          <div class="module-body">
+            <div class="module-title">Pedestrian & cyclist priority</div>
+            <div class="module-meta">Code de la rue scenarios</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="section-title">Live game preview</div>
+      <div class="game-hud">
+        <div class="hud-item"><span>⭐</span><span class="hud-val" id="score-val">0</span></div>
+        <div class="hud-item"><span>❤️</span><span class="hud-val" id="lives-val">3</span></div>
+        <div class="hud-item"><span>⏱</span><span class="hud-val" id="timer-val">15s</span></div>
+        <span class="tag badge-orange" id="scenario-tag">Priority intersection</span>
+      </div>
+
+      <div class="game-scene" id="game-scene">
+        <!-- Road -->
+        <div class="road" style="left:50%;transform:translateX(-50%)"></div>
+        <!-- Cross road -->
+        <div style="position:absolute;top:50%;transform:translateY(-50%);width:100%;height:80px;background:#555"></div>
+        <!-- Lane marks -->
+        <div class="road-line" style="top:15px"></div>
+        <div class="road-line" style="top:70px"></div>
+        <!-- Player car (blue) -->
+        <div class="car player" id="player-car" style="left:calc(50% - 14px);bottom:20px;" title="You (click Go)">🚗</div>
+        <!-- Opposing car from right -->
+        <div class="car" id="right-car" style="right:30px;top:calc(50% - 22px);transform:rotate(-90deg)" title="Car from right">🚙</div>
+        <!-- Sign: Priorité à droite -->
+        <div class="sign-box" style="left:12%;top:40%;background:#FFE000;border-color:#E8B800;color:#333">⚠️<br>PRIO<br>DROITE</div>
+        <!-- Stop sign -->
+        <div class="sign-box" style="right:12%;bottom:20%;background:#CC0000;color:white;border-color:#990000">STOP</div>
+        <div id="game-msg" style="display:none;position:absolute;top:10px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.7);color:white;padding:5px 12px;border-radius:20px;font-size:12px;font-weight:500;white-space:nowrap"></div>
+      </div>
+
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="demo-btn primary" onclick="gameGo()">Go (yield to right)</button>
+        <button class="demo-btn" onclick="gameWrong()">Go (ignore right)</button>
+        <button class="demo-btn" onclick="gameReset()">↺ Reset</button>
+      </div>
+
+      <div style="margin-top:12px">
+        <div class="section-title" style="margin-top:0">Score breakdown system</div>
+        <div class="grid-2">
+          <div class="card" style="padding:10px 14px">
+            <div class="card-title" style="font-size:12px">✅ Correct action</div>
+            <div class="card-sub" style="font-size:11px">+100 pts, time bonus if fast</div>
+          </div>
+          <div class="card" style="padding:10px 14px">
+            <div class="card-title" style="font-size:12px">❌ Violation</div>
+            <div class="card-sub" style="font-size:11px">−1 life + rule explanation</div>
+          </div>
+          <div class="card" style="padding:10px 14px">
+            <div class="card-title" style="font-size:12px">⭐ Perfect run</div>
+            <div class="card-sub" style="font-size:11px">Badge + chapter unlock</div>
+          </div>
+          <div class="card" style="padding:10px 14px">
+            <div class="card-title" style="font-size:12px">💡 Hint used</div>
+            <div class="card-sub" style="font-size:11px">+50 pts, no badge</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     TAB 3: BACKEND ARCHITECTURE
+═════════════════════════════════════════════ -->
+<div id="tab-backend" class="tab-panel">
+
+  <div class="grid-2">
+    <div>
+      <div class="section-title">Authentication system</div>
+      <div class="card">
+        <div style="display:flex;flex-direction:column">
+          <div class="flow-step">
+            <div class="flow-icon blue">📱</div>
+            <div>
+              <div style="font-size:13px;font-weight:500">Client (Mobile/Web)</div>
+              <div style="font-size:12px;color:var(--color-text-secondary)">Email/password or OAuth (Google, Apple, France Connect)</div>
+            </div>
+          </div>
+          <div class="flow-step">
+            <div class="flow-icon orange">🔐</div>
+            <div>
+              <div style="font-size:13px;font-weight:500">Auth Service (JWT + Refresh tokens)</div>
+              <div style="font-size:12px;color:var(--color-text-secondary)">15 min access token · 30 day refresh · bcrypt password hashing</div>
+            </div>
+          </div>
+          <div class="flow-step">
+            <div class="flow-icon purple">🛡</div>
+            <div>
+              <div style="font-size:13px;font-weight:500">API Gateway (rate limiting)</div>
+              <div style="font-size:12px;color:var(--color-text-secondary)">100 req/min per user · HTTPS/TLS 1.3 · CORS strict</div>
+            </div>
+          </div>
+          <div class="flow-step">
+            <div class="flow-icon green">💾</div>
+            <div>
+              <div style="font-size:13px;font-weight:500">PostgreSQL (users + sessions)</div>
+              <div style="font-size:12px;color:var(--color-text-secondary)">Encrypted at rest · GDPR compliant · EU region</div>
+            </div>
+          </div>
+          <div class="flow-step" style="border:none">
+            <div class="flow-icon orange">☁️</div>
+            <div>
+              <div style="font-size:13px;font-weight:500">Redis (session cache)</div>
+              <div style="font-size:12px;color:var(--color-text-secondary)">Token blacklist · real-time presence · cross-device sync</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="section-title">Progress sync architecture</div>
+      <div class="card" style="margin-bottom:12px">
+        <div class="card-title" style="margin-bottom:8px;font-size:13px">Multi-device sync strategy</div>
+        <div class="flow-step">
+          <span style="font-size:14px;width:24px">📲</span>
+          <div style="font-size:12px;color:var(--color-text-secondary)">Client writes to local SQLite (offline-first)</div>
+        </div>
+        <div class="flow-step">
+          <span style="font-size:14px;width:24px">🔁</span>
+          <div style="font-size:12px;color:var(--color-text-secondary)">Background sync via WebSocket or REST on reconnect</div>
+        </div>
+        <div class="flow-step">
+          <span style="font-size:14px;width:24px">⚡</span>
+          <div style="font-size:12px;color:var(--color-text-secondary)">Conflict resolution: last-write-wins per chapter_id</div>
+        </div>
+        <div class="flow-step" style="border:none">
+          <span style="font-size:14px;width:24px">☁️</span>
+          <div style="font-size:12px;color:var(--color-text-secondary)">Cloud PostgreSQL is source of truth for exam results</div>
+        </div>
+      </div>
+
+      <div class="section-title">Security compliance</div>
+      <div class="grid-2">
+        <div class="card" style="padding:10px 14px">
+          <div class="card-title" style="font-size:12px">🇪🇺 RGPD/GDPR</div>
+          <div class="card-sub" style="font-size:11px">Right to erasure, data portability, EU hosting</div>
+        </div>
+        <div class="card" style="padding:10px 14px">
+          <div class="card-title" style="font-size:12px">🔒 AES-256</div>
+          <div class="card-sub" style="font-size:11px">Exam results encrypted at rest</div>
+        </div>
+        <div class="card" style="padding:10px 14px">
+          <div class="card-title" style="font-size:12px">📧 2FA</div>
+          <div class="card-sub" style="font-size:11px">Optional TOTP / SMS OTP</div>
+        </div>
+        <div class="card" style="padding:10px 14px">
+          <div class="card-title" style="font-size:12px">📋 Audit logs</div>
+          <div class="card-sub" style="font-size:11px">All exam attempts immutably logged</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider">
+  <div class="section-title">Database schema — core tables</div>
+  <div class="grid-2">
+    <div>
+      <div class="db-table">
+        <div class="db-table-header">users</div>
+        <div class="db-table-row"><span class="field-name">id</span><span class="field-type">uuid</span><span class="field-key pk">PK</span></div>
+        <div class="db-table-row"><span class="field-name">email</span><span class="field-type">varchar(255)</span><span class="field-key idx">IDX</span></div>
+        <div class="db-table-row"><span class="field-name">password_hash</span><span class="field-type">varchar</span></div>
+        <div class="db-table-row"><span class="field-name">preferred_lang</span><span class="field-type">char(5)</span></div>
+        <div class="db-table-row"><span class="field-name">created_at</span><span class="field-type">timestamptz</span></div>
+        <div class="db-table-row"><span class="field-name">last_active</span><span class="field-type">timestamptz</span></div>
+        <div class="db-table-row"><span class="field-name">gdpr_consent_at</span><span class="field-type">timestamptz</span></div>
+      </div>
+
+      <div class="db-table">
+        <div class="db-table-header">exam_results</div>
+        <div class="db-table-row"><span class="field-name">id</span><span class="field-type">uuid</span><span class="field-key pk">PK</span></div>
+        <div class="db-table-row"><span class="field-name">user_id</span><span class="field-type">uuid</span><span class="field-key fk">FK</span></div>
+        <div class="db-table-row"><span class="field-name">chapter_id</span><span class="field-type">varchar</span><span class="field-key idx">IDX</span></div>
+        <div class="db-table-row"><span class="field-name">score</span><span class="field-type">int2 (0–100)</span></div>
+        <div class="db-table-row"><span class="field-name">passed</span><span class="field-type">boolean</span></div>
+        <div class="db-table-row"><span class="field-name">duration_sec</span><span class="field-type">int2</span></div>
+        <div class="db-table-row"><span class="field-name">attempt_at</span><span class="field-type">timestamptz</span></div>
+      </div>
+    </div>
+
+    <div>
+      <div class="db-table">
+        <div class="db-table-header">user_progress</div>
+        <div class="db-table-row"><span class="field-name">id</span><span class="field-type">uuid</span><span class="field-key pk">PK</span></div>
+        <div class="db-table-row"><span class="field-name">user_id</span><span class="field-type">uuid</span><span class="field-key fk">FK</span></div>
+        <div class="db-table-row"><span class="field-name">module_id</span><span class="field-type">varchar</span></div>
+        <div class="db-table-row"><span class="field-name">chapter_id</span><span class="field-type">varchar</span></div>
+        <div class="db-table-row"><span class="field-name">status</span><span class="field-type">enum</span></div>
+        <div class="db-table-row"><span class="field-name">completion_pct</span><span class="field-type">int2 (0–100)</span></div>
+        <div class="db-table-row"><span class="field-name">last_synced_at</span><span class="field-type">timestamptz</span></div>
+      </div>
+
+      <div class="db-table">
+        <div class="db-table-header">sessions</div>
+        <div class="db-table-row"><span class="field-name">id</span><span class="field-type">uuid</span><span class="field-key pk">PK</span></div>
+        <div class="db-table-row"><span class="field-name">user_id</span><span class="field-type">uuid</span><span class="field-key fk">FK</span></div>
+        <div class="db-table-row"><span class="field-name">refresh_token_hash</span><span class="field-type">varchar</span></div>
+        <div class="db-table-row"><span class="field-name">device_fingerprint</span><span class="field-type">varchar</span></div>
+        <div class="db-table-row"><span class="field-name">expires_at</span><span class="field-type">timestamptz</span></div>
+        <div class="db-table-row"><span class="field-name">revoked</span><span class="field-type">boolean</span></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ══════════════════════════════════════════
+     TAB 4: UI DESIGN SYSTEM
+═════════════════════════════════════════════ -->
+<div id="tab-design" class="tab-panel">
+
+  <div class="grid-2">
+    <div>
+      <div class="section-title">Brand color palette</div>
+      <div class="grid-4">
+        <div>
+          <div class="swatch" style="background:#4A6580"></div>
+          <div class="swatch-label">Navy</div>
+          <div class="swatch-hex">#4A6580</div>
+        </div>
+        <div>
+          <div class="swatch" style="background:#6A8AA8"></div>
+          <div class="swatch-label">Steel</div>
+          <div class="swatch-hex">#6A8AA8</div>
+        </div>
+        <div>
+          <div class="swatch" style="background:#E07B39"></div>
+          <div class="swatch-label">Amber</div>
+          <div class="swatch-hex">#E07B39</div>
+        </div>
+        <div>
+          <div class="swatch" style="background:#F5F1EA"></div>
+          <div class="swatch-label" style="color:#333">Cream</div>
+          <div class="swatch-hex" style="color:#888">#F5F1EA</div>
+        </div>
+        <div>
+          <div class="swatch" style="background:#3A9E6E"></div>
+          <div class="swatch-label">Success</div>
+          <div class="swatch-hex">#3A9E6E</div>
+        </div>
+        <div>
+          <div class="swatch" style="background:#D4972A"></div>
+          <div class="swatch-label">Warning</div>
+          <div class="swatch-hex">#D4972A</div>
+        </div>
+        <div>
+          <div class="swatch" style="background:#C44A3B"></div>
+          <div class="swatch-label">Danger</div>
+          <div class="swatch-hex">#C44A3B</div>
+        </div>
+        <div>
+          <div class="swatch" style="background:#2C3E50"></div>
+          <div class="swatch-label">Dark</div>
+          <div class="swatch-hex">#2C3E50</div>
+        </div>
+      </div>
+
+      <div class="section-title">Typography scale</div>
+      <div class="card" style="padding:12px 16px">
+        <div class="typo-row">
+          <span class="typo-meta">H1 · 28px · 600</span>
+          <span style="font-size:28px;font-weight:600;color:var(--dp-navy)">DrivePath</span>
+        </div>
+        <div class="typo-row">
+          <span class="typo-meta">H2 · 22px · 500</span>
+          <span style="font-size:22px;font-weight:500">Module Title</span>
+        </div>
+        <div class="typo-row">
+          <span class="typo-meta">H3 · 17px · 500</span>
+          <span style="font-size:17px;font-weight:500">Chapter heading</span>
+        </div>
+        <div class="typo-row">
+          <span class="typo-meta">Body · 15px · 400</span>
+          <span style="font-size:15px;line-height:1.6">Regular lesson text for reading comprehension.</span>
+        </div>
+        <div class="typo-row">
+          <span class="typo-meta">Caption · 12px · 400</span>
+          <span style="font-size:12px;color:var(--color-text-secondary)">Timestamps, metadata, secondary labels</span>
+        </div>
+        <div class="typo-row" style="border:none">
+          <span class="typo-meta">Label · 11px · 600</span>
+          <span style="font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--dp-navy-light)">Section header</span>
+        </div>
+      </div>
+
+      <div class="section-title">Spacing & radius tokens</div>
+      <div class="grid-2">
+        <div class="card" style="padding:10px 14px">
+          <div class="card-title" style="font-size:12px">Base unit: 4px</div>
+          <div class="card-sub" style="font-size:11px">xs=4 · sm=8 · md=16 · lg=24 · xl=40</div>
+        </div>
+        <div class="card" style="padding:10px 14px">
+          <div class="card-title" style="font-size:12px">Border radius</div>
+          <div class="card-sub" style="font-size:11px">sm=6 · md=10 · lg=16 · pill=24</div>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="section-title">Mobile screen mockup</div>
+      <div class="phone-frame">
+        <div class="phone-notch"><div class="notch-pill"></div></div>
+        <div class="phone-screen">
+          <div class="phone-topbar">
+            <div style="font-size:16px;font-weight:600;color:var(--dp-navy)">DrivePath</div>
+            <div class="phone-avatar">AL</div>
+          </div>
+
+          <div class="phone-card">
+            <div class="phone-card-title">Overall progress</div>
+            <div class="phone-card-val">42%</div>
+            <div style="height:4px;background:rgba(255,255,255,.25);border-radius:4px;margin-top:8px;overflow:hidden">
+              <div style="width:42%;height:100%;background:white;border-radius:4px"></div>
+            </div>
+          </div>
+
+          <div style="font-size:11px;font-weight:500;color:var(--dp-navy-light);margin-bottom:6px;letter-spacing:.05em;text-transform:uppercase">Continue learning</div>
+
+          <div class="phone-module-row">
+            <div class="phone-module-icon" style="background:#E6F1FB">🚦</div>
+            <div style="flex:1">
+              <div class="phone-module-title">Traffic Rules</div>
+              <div class="phone-module-prog">Ch. 4 of 8</div>
+              <div class="phone-mini-bar"><div class="phone-mini-fill" style="width:50%;background:var(--dp-navy)"></div></div>
+            </div>
+            <span style="font-size:16px;color:var(--dp-navy)">›</span>
+          </div>
+
+          <div class="phone-module-row">
+            <div class="phone-module-icon" style="background:#FFF0E6">🏙</div>
+            <div style="flex:1">
+              <div class="phone-module-title">Code de la Rue</div>
+              <div class="phone-module-prog">Ch. 1 of 5</div>
+              <div class="phone-mini-bar"><div class="phone-mini-fill" style="width:20%;background:var(--dp-accent)"></div></div>
+            </div>
+            <span style="font-size:16px;color:var(--dp-navy)">›</span>
+          </div>
+
+          <div class="phone-module-row" style="opacity:.5">
+            <div class="phone-module-icon" style="background:#EAF3DE">⚡</div>
+            <div style="flex:1">
+              <div class="phone-module-title">Eco Driving</div>
+              <div class="phone-module-prog">Locked</div>
+              <div class="phone-mini-bar"><div class="phone-mini-fill" style="width:0%;background:#ccc"></div></div>
+            </div>
+            <span style="font-size:14px;color:#bbb">🔒</span>
+          </div>
+
+          <div style="display:flex;gap:6px;margin-top:10px">
+            <button style="flex:1;background:var(--dp-navy);color:white;border:none;border-radius:8px;padding:10px 0;font-size:12px;font-weight:500;cursor:pointer" onclick="sendPrompt('Show me the DrivePath lesson screen UI')">▶ Continue</button>
+            <button style="width:40px;background:var(--dp-cream-dark);border:none;border-radius:8px;font-size:16px;cursor:pointer" onclick="sendPrompt('Show the DrivePath game screen')">🎮</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-title" style="margin-top:16px">Navigation structure</div>
+      <div class="grid-3">
+        <div class="card" style="padding:10px 12px;text-align:center">
+          <div style="font-size:20px;margin-bottom:4px">🏠</div>
+          <div style="font-size:12px;font-weight:500">Home</div>
+          <div style="font-size:11px;color:var(--color-text-secondary)">Progress, resume</div>
+        </div>
+        <div class="card" style="padding:10px 12px;text-align:center;border-color:var(--dp-navy);border-width:1.5px">
+          <div style="font-size:20px;margin-bottom:4px">📚</div>
+          <div style="font-size:12px;font-weight:500;color:var(--dp-navy)">Modules</div>
+          <div style="font-size:11px;color:var(--color-text-secondary)">All courses</div>
+        </div>
+        <div class="card" style="padding:10px 12px;text-align:center">
+          <div style="font-size:20px;margin-bottom:4px">🎮</div>
+          <div style="font-size:12px;font-weight:500">Practice</div>
+          <div style="font-size:11px;color:var(--color-text-secondary)">Mini-games</div>
+        </div>
+        <div class="card" style="padding:10px 12px;text-align:center">
+          <div style="font-size:20px;margin-bottom:4px">📊</div>
+          <div style="font-size:12px;font-weight:500">Stats</div>
+          <div style="font-size:11px;color:var(--color-text-secondary)">Results, scores</div>
+        </div>
+        <div class="card" style="padding:10px 12px;text-align:center">
+          <div style="font-size:20px;margin-bottom:4px">⚙️</div>
+          <div style="font-size:12px;font-weight:500">Settings</div>
+          <div style="font-size:11px;color:var(--color-text-secondary)">Lang, profile</div>
+        </div>
+        <div class="card" style="padding:10px 12px;text-align:center">
+          <div style="font-size:20px;margin-bottom:4px">🌐</div>
+          <div style="font-size:12px;font-weight:500">Language</div>
+          <div style="font-size:11px;color:var(--color-text-secondary)">FR · EN · AR…</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+</div>
+
+<script>
+function switchTab(name, btn) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  btn.classList.add('active');
+}
+
+// Exam logic
+function checkAnswer(opt) {
+  const opts = ['a','b','c','d'];
+  opts.forEach(o => {
+    document.getElementById('opt-'+o).classList.remove('correct','wrong');
+  });
+  if (opt === 'b') {
+    document.getElementById('opt-b').classList.add('correct');
+    document.getElementById('exam-feedback').style.display = 'block';
+    document.getElementById('score-val').textContent = parseInt(document.getElementById('score-val').textContent || '0') + 100;
+  } else {
+    document.getElementById('opt-'+opt).classList.add('wrong');
+    document.getElementById('opt-b').classList.add('correct');
+    const fb = document.getElementById('exam-feedback');
+    fb.style.display = 'block';
+    fb.style.background = '#FCEBEB';
+    fb.style.color = '#7A1F1F';
+    fb.innerHTML = '✗ Not quite. The correct answer is <strong>priorité à droite</strong> — vehicles from the right have priority at unmarked junctions in France.';
+  }
+}
+function resetExam() {
+  ['a','b','c','d'].forEach(o => document.getElementById('opt-'+o).classList.remove('correct','wrong'));
+  const fb = document.getElementById('exam-feedback');
+  fb.style.display = 'none';
+  fb.style.background = '#EAF3DE';
+  fb.style.color = '#175E38';
+  fb.innerHTML = '✓ Correct! In France, the <em>priorité à droite</em> rule gives priority to vehicles approaching from the right at unmarked intersections.';
+}
+
+// Mini-game logic
+let score = 0, lives = 3;
+function showMsg(text, color) {
+  const m = document.getElementById('game-msg');
+  m.textContent = text;
+  m.style.display = 'block';
+  m.style.background = color;
+  setTimeout(() => { m.style.display = 'none'; }, 2200);
+}
+function gameGo() {
+  score += 100;
+  document.getElementById('score-val').textContent = score;
+  const car = document.getElementById('player-car');
+  car.style.bottom = '120px';
+  showMsg('✓ Correct! You yielded to the right. +100', 'rgba(40,120,60,.85)');
+  setTimeout(() => { car.style.bottom = '20px'; }, 1200);
+}
+function gameWrong() {
+  lives = Math.max(0, lives - 1);
+  document.getElementById('lives-val').textContent = lives ? '❤️'.repeat(lives) : '💀';
+  showMsg('✗ Violation! You must yield to the right. −1 life', 'rgba(160,40,30,.85)');
+  const rightCar = document.getElementById('right-car');
+  rightCar.style.right = '70px';
+  setTimeout(() => { rightCar.style.right = '30px'; }, 1000);
+}
+function gameReset() {
+  score = 0; lives = 3;
+  document.getElementById('score-val').textContent = '0';
+  document.getElementById('lives-val').textContent = '3';
+  document.getElementById('player-car').style.bottom = '20px';
+  document.getElementById('right-car').style.right = '30px';
+}
+</script>
+</body>
+</html>
